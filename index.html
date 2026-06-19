@@ -926,6 +926,15 @@
     <script src="config.js"></script>
     <script>
         const API_BASE_URL = window.COSMOBRASIL_API_BASE_URL || '';
+        const FETCH_TIMEOUT_MS = 15000;
+
+        function fetchComTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            return fetch(url, { ...options, signal: controller.signal })
+                .finally(() => clearTimeout(timer));
+        }
+
         const fmt = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
         const intFmt = new Intl.NumberFormat('pt-BR');
         const DEFAULT_FILTERS = { state: 'MG', city: 'Divinópolis' };
@@ -1321,7 +1330,7 @@
             els.statusCopy.innerHTML = '<span class="loading"><span></span><span></span><span></span></span>';
 
             try {
-                const response = await fetch(`${API_BASE_URL}/api/dashboard/overview${params.toString() ? `?${params.toString()}` : ''}`, {
+                const response = await fetchComTimeout(`${API_BASE_URL}/api/dashboard/overview${params.toString() ? `?${params.toString()}` : ''}`, {
                     headers: { Accept: 'application/json' }
                 });
 
